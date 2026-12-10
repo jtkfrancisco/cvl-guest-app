@@ -364,7 +364,7 @@ const FR = {
   'How was it?':"C'était comment?",'What stood out':"Ce qui s'est démarqué",'What could be better':'Ce qui pourrait être mieux','Send':'Envoyer','Anything for the chef?':'Un mot pour le chef?',
   'Taste':'Goût','Temperature':'Température','Portion':'Portion','Freshness':'Fraîcheur','Variety':'Variété','Service':'Service',
   'Scan':'Scanner','Simulate scanning':'Simuler un scan','Add a drink?':'Ajouter une boisson?','Table 14':'Table 14','Patio':'Terrasse','Resident':'Résident','Departs':'Départ','Scan at the front desk, dining hall and gym':'À scanner à la réception, à la salle à manger et au gym',
-  'No notifications':'Aucune notification','Yesterday':'Hier','Your rotation starts tomorrow':'Votre rotation commence demain','Rotation 14 confirmed':'Rotation 14 confirmée','Order online':'Commander en ligne','View menus':'Voir les menus','Room ready':'Chambre prête','Order updates':'Suivi des commandes','Booking reminders':'Rappels de réservation','Menus and events':'Menus et activités',
+  'No notifications':'Aucune notification','Yesterday':'Hier','Your rotation starts tomorrow':'Votre rotation commence demain','Rotation 14 confirmed':'Rotation 14 confirmée','Delivered':'Livraison','Order ahead, pick up':'Commander et ramasser','Dine in':'Sur place','Room ready':'Chambre prête','Order updates':'Suivi des commandes','Booking reminders':'Rappels de réservation','Menus and events':'Menus et activités',
   'When housekeeping finishes your room':"Quand l'entretien a terminé votre chambre",'Received, ready and on its way':'Reçue, prête et en route','An hour before appointments and classes':'Une heure avant les rendez-vous et les cours',"Today's menu at 10:00 and new events":"Menu du jour à 10 h et nouvelles activités",
   'Your order is on its way':'Votre commande est en route','Your order is ready':'Votre commande est prête','Lunch is ready for pickup':'Votre lunch est prêt','Order received':'Commande reçue','Order scheduled':'Commande planifiée','Lunch ordered':'Lunch commandé',
   'Your appointment is confirmed':'Votre rendez-vous est confirmé','Booking cancelled':'Réservation annulée','Thanks for the Foodback':'Merci pour vos commentaires','Passed on to the kitchen team.':"Transmis à l'équipe de cuisine.",'The kitchen manager will follow up.':'Le chef de cuisine fera un suivi.',
@@ -405,6 +405,8 @@ const VENUES = {
   room:{n:'Room Service', img:'steak', icon:'door', where:'Delivered to your room', open:false, opens:'17:00', hours:[['Delivery','17:00 – 22:00']], later:['17:00','17:30','18:00','18:30','19:00']}
 };
 const ORDERABLE = id => !['dining','scoop'].includes(id);
+// how each outlet serves you: the Eat tab groups by this
+const SERVE = id => id==='room' ? 'Delivered' : ORDERABLE(id) ? 'Order ahead, pick up' : 'Dine in';
 const vname = id => id==='pub' ? B().pub : id==='market' ? B().market : T(VENUES[id].n);
 const vstatus = (v, id) => id==='eatclub' ? T('Order by 20:00') : v.open ? (v.until==='24h' ? T('Open 24 hours') : `${T('Open until')} ${v.until}`) : `${T('Opens')} ${v.opens}`;
 const vstat = (v, id) => `<span class="vstat ${v.open?'':'closed'}">${vstatus(v, id)}</span>`;
@@ -602,8 +604,7 @@ V.eat = () => { const row = ([id,v])=>`<button class="cell" style="--inset:80px"
   return `<div class="stack">
   ${largeTitle(T('Eat & drink'))}
   ${S.table?`<div class="banner2">${I.qr}${esc(S.table)}</div>`:''}
-  <div><div class="glabel"><span>${T('Order online')}</span></div><div class="group">${all.filter(([id])=>ORDERABLE(id)).map(row).join('')}</div></div>
-  <div><div class="glabel"><span>${T('View menus')}</span></div><div class="group">${all.filter(([id])=>!ORDERABLE(id)).map(row).join('')}</div></div>
+  ${['Delivered','Order ahead, pick up','Dine in'].map(g=>`<div><div class="glabel"><span>${T(g)}</span></div><div class="group">${all.filter(([id])=>SERVE(id)===g).map(row).join('')}</div></div>`).join('')}
   </div>` };
 
 function openVenue(id){ if(id==='eatclub') return go('eatclub',{title:'Eat Club'}); go('venue',{id, title:vname(id)}) }
@@ -617,7 +618,7 @@ V.venue = d => { const id=d.id, v=VENUES[id], m=MENUS[id], secs=Object.keys(m);
   return `
   <div class="cover">${photo(v.img, v.icon)}${coverNav(id==='dining'?`<button class="round" aria-label="Foodback" onclick="openFoodback('${T('Dining Hall')} · ${T(sec)}')">${I.star.replace('<svg','<svg style="color:var(--star)"')}</button>`:'')}</div>
   <div class="stack" style="gap:18px">
-  <div class="vhead"><h1>${esc(vname(id))}</h1><div class="meta">${vstat(v)}<span>·</span><span>${esc(T(v.where))}</span></div>
+  <div class="vhead"><h1>${esc(vname(id))}</h1><div class="meta">${orderable?'':`<span class="pill">${T('Dine in')}</span>`}${vstat(v)}<span>·</span><span>${esc(T(v.where))}</span></div>
     <div class="meta">${v.hours.map(([a,b])=>`<span><b style="color:var(--fg);font-weight:600">${T(a)}</b> ${b}</span>`).join('<span>·</span>')}</div></div>
   ${S.table && id==='pub'?`<div class="banner2">${I.qr}${esc(S.table)}</div>`:''}
   ${!v.open && orderable?`<div class="banner2">${I.clock}${T('Order ahead')} · ${T('Opens')} ${v.opens}</div>`:''}
