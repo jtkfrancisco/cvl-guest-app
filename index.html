@@ -90,7 +90,7 @@ p,.cell .t span,.note{text-wrap:pretty}
 .large h1{font-size:34px;font-weight:700;letter-spacing:-.025em;margin:0;line-height:1.1}
 .large small{display:block;color:var(--fg2);font-size:13px;font-weight:500;margin-bottom:4px}
 .tabbar{flex:none;display:grid;grid-template-columns:repeat(4,1fr);padding:7px 8px 28px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:.5px solid var(--line);z-index:6}
-@media (max-width:500px){ .tabbar{padding-bottom:max(10px,env(safe-area-inset-bottom,0px))} .view{padding-top:env(safe-area-inset-top,0px)} .navbar{top:0} }
+@media (max-width:500px){ .tabbar{padding-bottom:max(10px,env(safe-area-inset-bottom,0px))} .view{padding-top:max(14px,env(safe-area-inset-top,0px))} .cover{margin-top:calc(-1 * max(14px,env(safe-area-inset-top,0px)))} .floatnav{top:max(14px,calc(env(safe-area-inset-top,0px) + 4px))} .navbar{top:0} }
 .tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--fg3)}
 .tabbar button[aria-current="page"]{color:var(--accent)}
 .tabbar svg{width:26px;height:26px}
@@ -327,6 +327,7 @@ const I = {
   back: '<svg viewBox="0 0 12 21"><path d="M10.5 1.5 2 10.5l8.5 9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   chev: '<svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   check: sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.6),
+  cup: sv('<path d="M6 4h12l-1.5 16a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z"/><path d="M6.4 9h11.2"/>'),
   plate: sv('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>'),
   bag: sv('<path d="M5 8h14l-1 13H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>'),
   beer: sv('<path d="M5 7h10v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M15 10h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2M5 7a3 3 0 0 1 5-2 3 3 0 0 1 5 2"/>'),
@@ -363,7 +364,7 @@ const FR = {
   'How was it?':"C'était comment?",'What stood out':"Ce qui s'est démarqué",'What could be better':'Ce qui pourrait être mieux','Send':'Envoyer','Anything for the chef?':'Un mot pour le chef?',
   'Taste':'Goût','Temperature':'Température','Portion':'Portion','Freshness':'Fraîcheur','Variety':'Variété','Service':'Service',
   'Scan':'Scanner','Simulate scanning':'Simuler un scan','Add a drink?':'Ajouter une boisson?','Table 14':'Table 14','Patio':'Terrasse','Resident':'Résident','Departs':'Départ','Scan at the front desk, dining hall and gym':'À scanner à la réception, à la salle à manger et au gym',
-  'No notifications':'Aucune notification','Room ready':'Chambre prête','Order updates':'Suivi des commandes','Booking reminders':'Rappels de réservation','Menus and events':'Menus et activités',
+  'No notifications':'Aucune notification','Yesterday':'Hier','Your rotation starts tomorrow':'Votre rotation commence demain','Rotation 14 confirmed':'Rotation 14 confirmée','Order online':'Commander en ligne','View menus':'Voir les menus','Room ready':'Chambre prête','Order updates':'Suivi des commandes','Booking reminders':'Rappels de réservation','Menus and events':'Menus et activités',
   'When housekeeping finishes your room':"Quand l'entretien a terminé votre chambre",'Received, ready and on its way':'Reçue, prête et en route','An hour before appointments and classes':'Une heure avant les rendez-vous et les cours',"Today's menu at 10:00 and new events":"Menu du jour à 10 h et nouvelles activités",
   'Your order is on its way':'Votre commande est en route','Your order is ready':'Votre commande est prête','Lunch is ready for pickup':'Votre lunch est prêt','Order received':'Commande reçue','Order scheduled':'Commande planifiée','Lunch ordered':'Lunch commandé',
   'Your appointment is confirmed':'Votre rendez-vous est confirmé','Booking cancelled':'Réservation annulée','Thanks for the Foodback':'Merci pour vos commentaires','Passed on to the kitchen team.':"Transmis à l'équipe de cuisine.",'The kitchen manager will follow up.':'Le chef de cuisine fera un suivi.',
@@ -386,7 +387,7 @@ const D = o => S.lang==='FR' ? (o.dfr||'') : (o.d||'');
 
 /* ---------- brand + data ---------- */
 const BRANDS = {
-  ess:{mark:'ESS', icon:'img/hih-icon.png', lodge:'Cedar Valley Lodge', pub:'The Pressure Valve', market:'The Market', block:"Xav's Landing", fitness:'Fitness Brigade'},
+  ess:{mark:'ESS', icon:'img/ess-icon.png', lodge:'Cedar Valley Lodge', pub:'The Pressure Valve', market:'The Market', block:"Xav's Landing", fitness:'Fitness Brigade'},
   client:{mark:'LOGO', lodge:'North Ridge Lodge', pub:'The Lounge', market:'Camp Store', block:'Spruce Wing', fitness:'Fitness'}
 };
 const B = () => BRANDS[document.documentElement.dataset.brand || 'ess'];
@@ -395,53 +396,54 @@ const GOALS = ['High protein','High fibre','Low sodium','Low carb'];
 const RULES = ['Vegetarian','Vegan','Gluten-free','Dairy-free','Halal','Nut-free'];
 
 const VENUES = {
-  dining:{n:'Dining Hall', img:'salmonbowl', icon:'plate', where:'Main building', open:true, until:'13:30', hours:[['Breakfast','04:30 – 08:30'],['Lunch','11:00 – 13:30'],['Dinner','16:30 – 20:30'],['Night shift','23:00 – 01:00']]},
+  dining:{n:'Dining Hall', img:'dininghall', icon:'plate', where:'Main building', open:true, until:'13:30', hours:[['Breakfast','04:30 – 08:30'],['Lunch','11:00 – 13:30'],['Dinner','16:30 – 20:30'],['Night shift','23:00 – 01:00']]},
   scoop:{n:'Scoop & Serve', img:'chili', icon:'plate', where:'Outside the East doors', open:true, until:'13:30', hours:[['Lunch','11:00 – 13:30']]},
   flex:{n:'Flex Station', img:'ramen', icon:'spark', where:'Dining Hall, north wall', open:true, until:'13:30', hours:[['Breakfast','05:00 – 08:30'],['Lunch','11:00 – 13:30'],['Dinner','17:00 – 20:00']]},
   eatclub:{n:'Eat Club', img:'lunchbag', icon:'bag', where:'Pickup: Dining Hall or bus lot', open:true, until:'20:00', hours:[['Order by','20:00'],['Pickup','04:30 – 06:30']]},
-  market:{n:'market', img:'coffee', icon:'shop', where:'Main building', open:true, until:'24h', hours:[['Every day','24 h']]},
+  market:{n:'market', img:'market', icon:'shop', where:'Main building', open:true, until:'24h', hours:[['Every day','24 h']]},
   pub:{n:'pub', img:'pub', icon:'beer', where:'Recreation Centre', open:true, until:'23:00', hours:[['Pub','11:00 – 23:00'],['Patio BBQ','12:00 – 21:00']]},
   room:{n:'Room Service', img:'steak', icon:'door', where:'Delivered to your room', open:false, opens:'17:00', hours:[['Delivery','17:00 – 22:00']], later:['17:00','17:30','18:00','18:30','19:00']}
 };
+const ORDERABLE = id => !['dining','scoop'].includes(id);
 const vname = id => id==='pub' ? B().pub : id==='market' ? B().market : T(VENUES[id].n);
-const vstatus = v => v.open ? (v.until==='24h' ? T('Open 24 hours') : `${T('Open until')} ${v.until}`) : `${T('Opens')} ${v.opens}`;
-const vstat = v => `<span class="vstat ${v.open?'':'closed'}">${vstatus(v)}</span>`;
+const vstatus = (v, id) => id==='eatclub' ? T('Order by 20:00') : v.open ? (v.until==='24h' ? T('Open 24 hours') : `${T('Open until')} ${v.until}`) : `${T('Opens')} ${v.opens}`;
+const vstat = (v, id) => `<span class="vstat ${v.open?'':'closed'}">${vstatus(v, id)}</span>`;
 
 const ITEMS = {
-  d1:{n:'Grilled chicken, farro & greens', fr:'Poulet grillé, farro et verdures', st:'Grill', tags:['High protein','High fibre','Halal']},
-  d2:{n:'Beef chili, cornbread', fr:'Chili au bœuf, pain de maïs', st:'Comfort', tags:['High protein']},
-  d3:{n:'Roasted squash & lentil soup', fr:'Soupe de courge et lentilles', st:'Soup', tags:['Vegan','High fibre','Gluten-free']},
-  d4:{n:'Carved turkey on sourdough', fr:'Dinde tranchée sur pain au levain', st:'Deli', tags:['High protein','Halal']},
-  d5:{n:'Steel-cut oats, berries, seeds', fr:'Gruau, petits fruits, graines', st:'Hot cereal', tags:['High fibre','Vegan','Low sodium']},
-  d6:{n:'Egg-white & spinach scramble', fr:"Blancs d'œufs brouillés aux épinards", st:'Eggs', tags:['High protein','Low carb','Gluten-free','Vegetarian','Halal']},
+  d1:{n:'Grilled chicken, farro & greens', fr:'Poulet grillé, farro et verdures', st:'Grill', tags:['High protein','High fibre','Halal'], img:'chickenfarro'},
+  d2:{n:'Beef chili, cornbread', fr:'Chili au bœuf, pain de maïs', st:'Comfort', tags:['High protein'], img:'chili'},
+  d3:{n:'Roasted squash & lentil soup', fr:'Soupe de courge et lentilles', st:'Soup', tags:['Vegan','High fibre','Gluten-free'], img:'squashsoup'},
+  d4:{n:'Carved turkey on sourdough', fr:'Dinde tranchée sur pain au levain', st:'Deli', tags:['High protein','Halal'], img:'turkeysandwich'},
+  d5:{n:'Steel-cut oats, berries, seeds', fr:'Gruau, petits fruits, graines', st:'Hot cereal', tags:['High fibre','Vegan','Low sodium'], img:'oats'},
+  d6:{n:'Egg-white & spinach scramble', fr:"Blancs d'œufs brouillés aux épinards", st:'Eggs', tags:['High protein','Low carb','Gluten-free','Vegetarian','Halal'], img:'scramble'},
   d7:{n:'Top sirloin, grilled vegetables', fr:'Surlonge, légumes grillés', st:'Carvery', tags:['High protein','Low carb','Gluten-free'], img:'steak'},
   d8:{n:'Salmon, brown rice, broccoli', fr:'Saumon, riz brun, brocoli', st:'Grill', tags:['High protein','High fibre','Low sodium','Dairy-free','Halal','Gluten-free'], img:'salmonbowl'},
-  d9:{n:'Chickpea curry, basmati', fr:'Cari de pois chiches, basmati', st:'Global', tags:['Vegan','High fibre','Gluten-free']},
+  d9:{n:'Chickpea curry, basmati', fr:'Cari de pois chiches, basmati', st:'Global', tags:['Vegan','High fibre','Gluten-free'], img:'chickpeacurry'},
   s1:{n:'Chili bar', fr:'Bar à chili', st:'Scoop & Serve', tags:['High protein','Gluten-free'], img:'chili'},
-  s2:{n:'Build-your-own rice bowl', fr:'Bol de riz à composer', st:'Scoop & Serve', tags:['Dairy-free','High fibre','Halal']},
-  s3:{n:'Soup of the day', fr:'Soupe du jour', st:'Scoop & Serve', tags:['Vegetarian']},
+  s2:{n:'Build-your-own rice bowl', fr:'Bol de riz à composer', st:'Scoop & Serve', tags:['Dairy-free','High fibre','Halal'], img:'ricebowl'},
+  s3:{n:'Soup of the day', fr:'Soupe du jour', st:'Scoop & Serve', tags:['Vegetarian'], img:'squashsoup'},
   f1:{n:'Tonkotsu ramen', fr:'Ramen tonkotsu', d:'Pork broth, chashu, soft egg, scallion, nori.', dfr:'Bouillon de porc, chashu, œuf mollet, oignon vert, nori.', p:17, tags:['High protein'], img:'ramen', mods:'noodle'},
-  f2:{n:'Miso ramen', fr:'Ramen miso', d:'Miso broth, crispy tofu, corn, bok choy.', dfr:'Bouillon miso, tofu croustillant, maïs, bok choy.', p:16, tags:['Vegan'], mods:'noodle'},
-  f3:{n:'Spicy chicken ramen', fr:'Ramen épicé au poulet', d:'Chili broth, grilled thigh, bean sprouts.', dfr:'Bouillon pimenté, cuisse grillée, fèves germées.', p:17, tags:['High protein','Dairy-free','Halal'], mods:'noodle'},
-  p1:{n:'House smash burger', fr:'Burger smash maison', d:'Double patty, cheddar, house sauce, brioche.', dfr:'Double galette, cheddar, sauce maison, brioche.', p:18, tags:['High protein'], mods:'side'},
+  f2:{n:'Miso ramen', fr:'Ramen miso', d:'Miso broth, crispy tofu, corn, bok choy.', dfr:'Bouillon miso, tofu croustillant, maïs, bok choy.', p:16, tags:['Vegan'], mods:'noodle', img:'misoramen'},
+  f3:{n:'Spicy chicken ramen', fr:'Ramen épicé au poulet', d:'Chili broth, grilled thigh, bean sprouts.', dfr:'Bouillon pimenté, cuisse grillée, fèves germées.', p:17, tags:['High protein','Dairy-free','Halal'], mods:'noodle', img:'spicyramen'},
+  p1:{n:'House smash burger', fr:'Burger smash maison', d:'Double patty, cheddar, house sauce, brioche.', dfr:'Double galette, cheddar, sauce maison, brioche.', p:18, tags:['High protein'], mods:'side', img:'burger'},
   p2:{n:'Wings, 1 lb', fr:'Ailes de poulet, 1 lb', d:'Choice of sauce, celery, blue cheese dip.', dfr:'Sauce au choix, céleri, trempette au bleu.', p:16, tags:['High protein','Gluten-free'], img:'wings', mods:'sauce'},
-  p3:{n:'Poutine', fr:'Poutine', d:'Fresh-cut fries, curds, gravy.', dfr:'Frites fraîches, fromage en grains, sauce brune.', p:11, tags:[]},
-  p4:{n:'Harvest salad, grilled chicken', fr:'Salade des récoltes, poulet grillé', d:'Greens, quinoa, apple, pumpkin seeds.', dfr:'Verdures, quinoa, pomme, graines de citrouille.', p:15, tags:['High protein','High fibre','Gluten-free','Halal']},
+  p3:{n:'Poutine', fr:'Poutine', d:'Fresh-cut fries, curds, gravy.', dfr:'Frites fraîches, fromage en grains, sauce brune.', p:11, tags:[], img:'poutine'},
+  p4:{n:'Harvest salad, grilled chicken', fr:'Salade des récoltes, poulet grillé', d:'Greens, quinoa, apple, pumpkin seeds.', dfr:'Verdures, quinoa, pomme, graines de citrouille.', p:15, tags:['High protein','High fibre','Gluten-free','Halal'], img:'harvestsalad'},
   b1:{n:'Smoked brisket plate', fr:'Assiette de poitrine fumée', d:'12-hour brisket, slaw, cornbread, pickles.', dfr:'Poitrine fumée 12 heures, salade de chou, pain de maïs, cornichons.', p:21, tags:['High protein'], img:'brisket', mods:'side'},
-  b2:{n:'BBQ half chicken', fr:'Demi-poulet BBQ', d:'Dry rub, grilled corn, slaw.', dfr:'Épices sèches, maïs grillé, salade de chou.', p:19, tags:['High protein','Gluten-free','Halal']},
-  b3:{n:'Grilled veggie skewers', fr:'Brochettes de légumes grillés', d:'Peppers, zucchini, red onion, chimichurri.', dfr:'Poivrons, courgette, oignon rouge, chimichurri.', p:13, tags:['Vegan','Low sodium','Low carb','Gluten-free']},
+  b2:{n:'BBQ half chicken', fr:'Demi-poulet BBQ', d:'Dry rub, grilled corn, slaw.', dfr:'Épices sèches, maïs grillé, salade de chou.', p:19, tags:['High protein','Gluten-free','Halal'], img:'bbqchicken'},
+  b3:{n:'Grilled veggie skewers', fr:'Brochettes de légumes grillés', d:'Peppers, zucchini, red onion, chimichurri.', dfr:'Poivrons, courgette, oignon rouge, chimichurri.', p:13, tags:['Vegan','Low sodium','Low carb','Gluten-free'], img:'vegskewers'},
   k1:{n:'Draught pint', fr:'Pinte en fût', d:'Rotating local lager or IPA.', dfr:'Lager ou IPA locale, selon la semaine.', p:8, tags:[], alc:1, img:'pint'},
   k2:{n:'Craft soda', fr:'Soda artisanal', d:'Ginger, cream or root beer.', dfr:'Gingembre, crème soda ou racinette.', p:4, tags:['Vegan','Gluten-free'], img:'soda'},
   x1:{n:'Sparkling water', fr:'Eau pétillante', d:'Chilled, with lemon.', dfr:'Froide, avec citron.', p:2.5, tags:['Vegan','Gluten-free'], img:'sparkling'},
   x2:{n:'Iced green tea', fr:'Thé vert glacé', d:'Lightly sweet, fresh mint.', dfr:'Légèrement sucré, menthe fraîche.', p:3.5, tags:['Vegan','Gluten-free'], img:'icedtea'},
   r1:{n:'Steak frites', fr:'Steak frites', d:'Sirloin, fries, peppercorn sauce.', dfr:'Surlonge, frites, sauce au poivre.', p:24, tags:['High protein'], img:'steak', mods:'side'},
-  r2:{n:'Club sandwich', fr:'Club sandwich', d:'Turkey, bacon, tomato, fries.', dfr:'Dinde, bacon, tomate, frites.', p:15, tags:['High protein'], mods:'side'},
-  r3:{n:'Greek yogurt parfait', fr:'Parfait au yogourt grec', d:'Granola, berries, honey.', dfr:'Granola, petits fruits, miel.', p:7, tags:['Vegetarian','High protein','Halal'], nuts:1},
-  r4:{n:'Chicken shawarma bowl', fr:'Bol shawarma au poulet', d:'Rice, garlic sauce, pickled turnip, salad.', dfr:"Riz, sauce à l'ail, navet mariné, salade.", p:16, tags:['High protein','Halal','Dairy-free']},
+  r2:{n:'Club sandwich', fr:'Club sandwich', d:'Turkey, bacon, tomato, fries.', dfr:'Dinde, bacon, tomate, frites.', p:15, tags:['High protein'], mods:'side', img:'clubsandwich'},
+  r3:{n:'Greek yogurt parfait', fr:'Parfait au yogourt grec', d:'Granola, berries, honey.', dfr:'Granola, petits fruits, miel.', p:7, tags:['Vegetarian','High protein','Halal'], nuts:1, img:'parfait'},
+  r4:{n:'Chicken shawarma bowl', fr:'Bol shawarma au poulet', d:'Rice, garlic sauce, pickled turnip, salad.', dfr:"Riz, sauce à l'ail, navet mariné, salade.", p:16, tags:['High protein','Halal','Dairy-free'], img:'shawarma'},
   m1:{n:'Latte, 16 oz', fr:'Latte, 16 oz', d:'Double shot, choice of milk.', dfr:'Double espresso, lait au choix.', p:5.5, tags:['Vegetarian','Halal'], img:'coffee', mods:'milk'},
   m2:{n:'Cold brew', fr:'Café infusé à froid', d:'Steeped 18 hours.', dfr:'Infusé 18 heures.', p:5, tags:['Vegan','Gluten-free'], img:'coldbrew'},
-  m3:{n:'Protein bar', fr:'Barre protéinée', d:'20 g protein.', dfr:'20 g de protéines.', p:3.5, tags:['High protein'], nuts:1},
-  m4:{n:'USB-C charger', fr:'Chargeur USB-C', d:'20 W wall plug and cable.', dfr:'Adaptateur mural 20 W et câble.', p:18, tags:[], nonfood:1}
+  m3:{n:'Protein bar', fr:'Barre protéinée', d:'20 g protein.', dfr:'20 g de protéines.', p:3.5, tags:['High protein'], nuts:1, img:'proteinbar'},
+  m4:{n:'USB-C charger', fr:'Chargeur USB-C', d:'20 W wall plug and cable.', dfr:'Adaptateur mural 20 W et câble.', p:18, tags:[], nonfood:1, img:'charger'}
 };
 // derived tags: vegan implies vegetarian, dairy-free and halal; most items are nut-free
 Object.values(ITEMS).forEach(it=>{ if(it.tags.includes('Vegan')) ['Vegetarian','Dairy-free','Halal'].forEach(x=>{ if(!it.tags.includes(x)) it.tags.push(x) }); if(!it.nuts && !it.nonfood) it.tags.push('Nut-free') });
@@ -467,17 +469,17 @@ const SERVICES = {
   massage:{n:'Massage', img:'massage', icon:'hand', len:'60 min', price:'$95', who:'Maya Chen, RMT', ini:'MC', d:'Therapeutic and sports massage, booked around your shift.', dfr:'Massage thérapeutique et sportif, réservé selon votre quart.'},
   barber:{n:'Barber', img:'barber', icon:'scissors', len:'30 min', price:'$30', who:'Andre M.', ini:'AM', d:'Cuts, fades and beard trims on site.', dfr:'Coupes, dégradés et taille de barbe sur place.'},
   trainer:{n:'Personal trainer', img:'trainer', icon:'dumbbell', len:'45 min', price:'Included', who:'Will Love', ini:'WL', d:'One-on-one sessions and a plan for your rotation.', dfr:'Séances individuelles et un plan pour votre rotation.'},
-  diet:{n:'Dietitian', img:'fitness', icon:'apple', len:'30 min', price:'Included', who:'Priya N., RD', ini:'PN', d:'Set goals together, then save them to your dietary profile.', dfr:'Fixez vos objectifs, puis enregistrez-les dans votre profil alimentaire.'},
+  diet:{n:'Dietitian', img:'dietitian', icon:'apple', len:'30 min', price:'Included', who:'Priya N., RD', ini:'PN', d:'Set goals together, then save them to your dietary profile.', dfr:'Fixez vos objectifs, puis enregistrez-les dans votre profil alimentaire.'},
   golf:{n:'Golf simulator', img:'golfsim', icon:'golf', len:'60 min', price:'Included', who:'Recreation Centre', place:1, d:'Play 20 world courses or hit the range. Order food to your bay.', dfr:'Jouez 20 parcours ou pratiquez votre élan. Commandez à votre baie.', pick:['Bay 1','Bay 2'], pickfr:['Baie 1','Baie 2']},
   gaming:{n:'Gaming room', img:'gaming', icon:'game', len:'60 min', price:'Included', who:'Recreation Centre', place:1, d:'Reserve a console and a couch.', dfr:'Réservez une console et un divan.', pick:['PS5','Xbox Series X','Switch','PC']},
-  washer:{n:'Laundry machines', img:'', icon:'wash', len:'45 min', price:'Included', who:'Laundry room, your wing', whofr:'Buanderie de votre aile', place:1, d:'Reserve a washer or dryer and get a ping when it is done.', dfr:'Réservez une laveuse ou une sécheuse et recevez un avis à la fin.', pick:['Washer','Dryer'], pickfr:['Laveuse','Sécheuse']},
-  laundry:{n:'Laundry service', img:'', icon:'shirt', len:'24 h', price:'From $12', who:'Valet', whofr:'Service de valet', place:1, d:'Leave the bag at your door. Back folded or hung the next day.', dfr:'Laissez le sac à votre porte. Retour plié ou suspendu le lendemain.', pick:['Wash & fold','Dry cleaning'], pickfr:['Lavage et pliage','Nettoyage à sec']}
+  washer:{n:'Laundry machines', img:'laundrymachines', icon:'wash', len:'45 min', price:'Included', who:'Laundry room, your wing', whofr:'Buanderie de votre aile', place:1, d:'Reserve a washer or dryer and get a ping when it is done.', dfr:'Réservez une laveuse ou une sécheuse et recevez un avis à la fin.', pick:['Washer','Dryer'], pickfr:['Laveuse','Sécheuse']},
+  laundry:{n:'Laundry service', img:'laundryservice', icon:'shirt', len:'24 h', price:'From $12', who:'Valet', whofr:'Service de valet', place:1, d:'Leave the bag at your door. Back folded or hung the next day.', dfr:'Laissez le sac à votre porte. Retour plié ou suspendu le lendemain.', pick:['Wash & fold','Dry cleaning'], pickfr:['Lavage et pliage','Nettoyage à sec']}
 };
 const EVENTS = {
-  spin:{n:'Spin', t:'17:00', where:'Gym', img:'trainer', icon:'dumbbell', len:'45 min', spots:12, d:'High-energy ride to shake off the shift. Bikes and shoes provided.', dfr:'Un entraînement énergique après le quart. Vélos et souliers fournis.'},
+  spin:{n:'Spin', t:'17:00', where:'Gym', img:'spin', icon:'dumbbell', len:'45 min', spots:12, d:'High-energy ride to shake off the shift. Bikes and shoes provided.', dfr:'Un entraînement énergique après le quart. Vélos et souliers fournis.'},
   yoga:{n:'Yoga & mobility', t:'18:00', where:'Studio', img:'fitness', icon:'dumbbell', len:'50 min', spots:6, d:'Stretch out the shift. Mats provided, all levels.', dfr:'Étirez-vous après le quart. Tapis fournis, tous les niveaux.'},
   wings:{n:'Wing night', t:'19:30', where:'pub', img:'wings', icon:'beer', len:'Until close', d:'Wings at $1 off a pound and the game on every screen.', dfr:'Ailes de poulet à 1 $ de rabais la livre et le match sur tous les écrans.', venue:'pub'},
-  league:{n:'Five-a-side league', t:'20:00', where:'Fieldhouse', img:'', icon:'ball', len:'60 min', spots:4, d:'Crew vs crew. Sign up solo and we will place you on a team.', dfr:'Équipe contre équipe. Inscrivez-vous seul et on vous placera.'}
+  league:{n:'Five-a-side league', t:'20:00', where:'Fieldhouse', img:'fieldhouse', icon:'ball', len:'60 min', spots:4, d:'Crew vs crew. Sign up solo and we will place you on a team.', dfr:'Équipe contre équipe. Inscrivez-vous seul et on vous placera.'}
 };
 const ewhere = e => e.where==='pub' ? B().pub : T(e.where);
 const swho = s => S.lang==='FR' && s.whofr ? s.whofr : T(s.who);
@@ -489,6 +491,10 @@ const S = { tab:'home', stacks:{home:[],eat:[],book:[],me:[]}, prefs:new Set(['H
   menuTab:{}, forYou:false, sw:{}, toggles:{'Room ready':true,'Order updates':true,'Booking reminders':true,'Menus and events':false} };
 try{ const p = JSON.parse(localStorage.getItem('cvl-prefs')||'null'); if(Array.isArray(p)) S.prefs = new Set(p) }catch(e){}
 const T0 = Date.now();
+S.notes = [
+  {title:'Your rotation starts tomorrow', body:"Cedar Valley Lodge · 05:30", d:-1, at:'19:05'},
+  {title:'Rotation 14 confirmed', body:"Cedar Valley Lodge · Xav's Landing · Room 123", d:-3, at:'10:12'}
+];
 setInterval(()=>{ const e=document.getElementById('sbtime'); if(e) e.textContent=clock() }, 5000);
 const clock = () => { const m = 12*60 + 10 + Math.floor((Date.now()-T0)/60000); return String(Math.floor(m/60)%24).padStart(2,'0') + ':' + String(m%60).padStart(2,'0') };
 const save = () => { try{ localStorage.setItem('cvl-prefs', JSON.stringify([...S.prefs])) }catch(e){} };
@@ -514,13 +520,13 @@ function cur(){ const s = S.stacks[S.tab]; return s[s.length-1] }
 function soft(){ anim=''; const v = $('.view'); const y = v?v.scrollTop:0; render(); const n = $('.view'); if(n) n.scrollTop = y }
 
 function setBrand(b){ const o = B(), n = BRANDS[b]; S.notes.forEach(x=>{ ['block','pub','market','lodge'].forEach(f=>{ x.body = x.body.split(o[f]).join(n[f]) }) });
-  S.orders.forEach(x=>{ ['block','pub'].forEach(f=>{ x.where = x.where.split(o[f]).join(n[f]) }) });
+  S.orders.forEach(x=>{ ['block','pub'].forEach(f=>{ x.where = String(x.where||'').split(o[f]).join(n[f]) }) });
   document.documentElement.dataset.brand=b; $('#b-ess').setAttribute('aria-pressed', b==='ess'); $('#b-client').setAttribute('aria-pressed', b==='client'); $('#r-title').textContent = B().lodge; soft() }
 
 /* ---------- notifications ---------- */
 const NOTE_CAT = {'Your room is ready':'Room ready','Order received':'Order updates','Order scheduled':'Order updates','Your order is on its way':'Order updates','Your order is ready':'Order updates'};
 function notify(title, body){ const had = S.notes.some(n=>n.title===title && n.body===body);
-  S.notes = S.notes.filter(n=>!(n.title===title && n.body===body)); S.notes.unshift({title, body, at:clock()}); if(!had) S.unread++;
+  S.notes = S.notes.filter(n=>!(n.title===title && n.body===body)); S.notes.unshift({title, body, d:0, at:clock()}); if(!had) S.unread++;
   if(cur()?.view==='notes') soft();
   if(NOTE_CAT[title] && !S.toggles[NOTE_CAT[title]]) return;
   const b = $('#banner'); b.innerHTML = `<div class="appi">${appIcon()}</div><div class="t"><b>${esc(T(title))}</b><span>${esc(body)}</span></div><div class="when">${S.lang==='FR'?'maint.':'now'}</div>`;
@@ -538,6 +544,7 @@ function navbar(title){ const s = S.stacks[S.tab];
 function coverNav(extra=''){ return `<div class="floatnav"><button class="round" aria-label="${T('Back')}" onclick="back()">${I.back.replace('viewBox','style="width:10px;height:17px" viewBox')}</button>${extra}</div>` }
 function topIcons(){ return `<button class="iconbtn" aria-label="${T('Scan')}" onclick="go('scan',{title:'Scan'})">${I.qr}</button><button class="iconbtn" data-bell aria-label="${T('Notifications')}" onclick="go('notes',{title:'Notifications'})">${I.bell}${S.unread?'<span class="dot"></span>':''}</button>` }
 function largeTitle(t, small=''){ return `<div class="large"><div>${small?`<small>${esc(small)}</small>`:''}<h1>${esc(t)}</h1></div><div style="display:flex">${topIcons()}</div></div>` }
+const dateShort = i => new Date(2026,10,16+i).toLocaleDateString(locale(),{weekday:'short', month:'short', day:'numeric'});
 const dayLabel = i => { const d = new Date(2026,10,16+i); return i===0 ? T('Today') : i===1 ? T('Tomorrow') : d.toLocaleDateString(locale(),{weekday:'short', day:'numeric'}) };
 
 /* ---------- views ---------- */
@@ -560,7 +567,7 @@ V.home = () => {
   ${sched.length?`<div class="h2"><h2>${T('Your schedule')}</h2><button onclick="tab('book')">${T('See all')}</button></div>
   <div class="group">${sched.slice(0,3).map(schedRow).join('')}</div>`:''}
   <div class="h2"><h2>${T('Eat & drink')}</h2><button onclick="tab('eat')">${T('See all')}</button></div>
-  <div class="rail-x">${Object.entries(VENUES).filter(([,v])=>v.open).map(([id,v])=>`<button class="vcard" onclick="S.stacks.eat=[];tab('eat');openVenue('${id}')">${photo(v.img, v.icon)}<div><b>${esc(vname(id))}</b>${vstat(v)}</div></button>`).join('')}</div>
+  <div class="rail-x">${Object.entries(VENUES).filter(([,v])=>v.open).map(([id,v])=>`<button class="vcard" onclick="S.stacks.eat=[];tab('eat');openVenue('${id}')">${photo(v.img, v.icon)}<div><b>${esc(vname(id))}</b>${vstat(v, id)}</div></button>`).join('')}</div>
   <div class="h2"><h2>${T('Today')}</h2></div>
   <div class="group">${Object.entries(EVENTS).map(([k,e])=>`<button class="cell" style="--inset:88px" onclick="go('event',{k:'${k}',title:'${e.n}'})"><span class="time">${e.t}</span><div class="t"><b>${esc(T(e.n))}</b><span>${esc(ewhere(e))}</span></div>${going(e.n)?`<span class="pill">${T("You're going")}</span>`:I.chev}</button>`).join('')}</div>
   </div>` };
@@ -588,19 +595,22 @@ V.event = d => { const e = EVENTS[d.k], g = going(e.n);
   </div></div>` };
 function toggleEvent(k){ const e = EVENTS[k];
   if(going(e.n)){ S.bookings = S.bookings.filter(b=>b.n!==e.n); soft(); return }
-  S.bookings.push({n:e.n, icon:e.icon, day:0, t:e.t, whereFn:()=>ewhere(e), ev:k}); soft(); notify("You're in", `${T(e.n)} · ${e.t}`) }
+  S.bookings.push({n:e.n, icon:e.icon, day:0, t:e.t, whereFn:()=>ewhere(e), ev:k}); soft(); notify("You're in", `${T(e.n)} · ${dateShort(0)} · ${e.t}`) }
 
-V.eat = () => `<div class="stack">
+V.eat = () => { const row = ([id,v])=>`<button class="cell" style="--inset:80px" onclick="openVenue('${id}')"><div class="thumb">${photo(v.img, v.icon)}</div><div class="t"><b>${esc(vname(id))}</b><span>${vstatus(v, id)}</span></div>${I.chev}</button>`;
+  const all = Object.entries(VENUES);
+  return `<div class="stack">
   ${largeTitle(T('Eat & drink'))}
   ${S.table?`<div class="banner2">${I.qr}${esc(S.table)}</div>`:''}
-  <div class="group">${Object.entries(VENUES).map(([id,v])=>`<button class="cell" style="--inset:80px" onclick="openVenue('${id}')"><div class="thumb">${photo(v.img, v.icon)}</div><div class="t"><b>${esc(vname(id))}</b><span>${vstatus(v)}</span></div>${I.chev}</button>`).join('')}</div>
-  </div>`;
+  <div><div class="glabel"><span>${T('Order online')}</span></div><div class="group">${all.filter(([id])=>ORDERABLE(id)).map(row).join('')}</div></div>
+  <div><div class="glabel"><span>${T('View menus')}</span></div><div class="group">${all.filter(([id])=>!ORDERABLE(id)).map(row).join('')}</div></div>
+  </div>` };
 
 function openVenue(id){ if(id==='eatclub') return go('eatclub',{title:'Eat Club'}); go('venue',{id, title:vname(id)}) }
 
 V.venue = d => { const id=d.id, v=VENUES[id], m=MENUS[id], secs=Object.keys(m);
   const def = id==='dining' ? 'Lunch' : secs[0]; const sec = S.menuTab[id] && m[S.menuTab[id]] ? S.menuTab[id] : def;
-  const orderable = !['dining','scoop'].includes(id);
+  const orderable = ORDERABLE(id);
   let list = m[sec].map(k=>[k,ITEMS[k]]).filter(([,it])=>!S.forYou || (!fails(it.tags).length && !it.nonfood));
   list.sort((a,b)=> (fails(a[1].tags).length>0) - (fails(b[1].tags).length>0) || goalHit(b[1].tags) - goalHit(a[1].tags));
   const cartN = S.cartVenue===id ? S.cart.reduce((a,c)=>a+c.q,0) : 0, cartT = S.cart.reduce((a,c)=>a+c.total,0);
@@ -671,7 +681,7 @@ let oid = 1;
 function placeOrder(){ const v = S.cartVenue, where = S.where, asap = S.when==='As soon as possible';
   const o = {id:oid++, venue:v, label:vname(v), where, mode: /Pick|Ramassage/.test(where) ? 'pickup' : 'deliver', state:0, eta: v==='pub'?14:v==='room'?25:6, sched: asap?null:S.when};
   S.orders.unshift(o); S.cart=[]; S.cartVenue=null; S.table=null; S.where=null; S.when=null; S.stacks.eat=[]; S.tab='home'; anim=''; render();
-  if(o.sched){ notify('Order scheduled', `${o.label} · ${o.sched} · ${o.where}`); return }
+  if(o.sched){ notify('Order scheduled', `${o.label} · ${dateShort(0)} · ${o.sched} · ${o.where}`); return }
   notify('Order received', `${o.label} · ${o.where}`); advance(o) }
 function advance(o){ setTimeout(()=>{ o.state=1; o.eta=Math.max(2,o.eta-4); soft() }, 2600);
   setTimeout(()=>{ o.state=2; soft(); notify(o.mode==='deliver'?'Your order is on its way':'Your order is ready', o.where) }, 7000) }
@@ -699,7 +709,7 @@ V.eatclub = () => { const sw = S.sw; sw.pick ??= 0; sw.extras ??= new Set([0]);
 function eatClub(p, b, k){ const prot=['Turkey','Roast beef','Grilled chicken','Egg salad','Falafel'][p], bread=['Sourdough','Whole wheat wrap','Gluten-free bun','Bowl, no bread'][b];
   const where = k ? T('Bus lot kiosk') : T('Dining Hall') + ' · B4';
   const o = {id:oid++, venue:'eatclub', label:`${T(prot)}, ${T(bread).toLowerCase()}`, where, mode:'pickup', state:0, sched: (k?'05:15':'04:30'), later:1};
-  S.orders.unshift(o); S.stacks.eat=[]; S.tab='home'; anim=''; render(); notify('Lunch ordered', `${T('Tomorrow')} · ${where}`);
+  S.orders.unshift(o); S.stacks.eat=[]; S.tab='home'; anim=''; render(); notify('Lunch ordered', `${dateShort(1)} · ${k?'05:15':'04:30'} · ${where}`);
 }
 
 /* booking */
@@ -736,7 +746,7 @@ function confirmBook(k){ const s = SERVICES[k], di = S.sw['day'+k], t = S.sw['sl
   S.bookings.push({n:s.n, icon:s.icon, day:di, t, where, k}); S.sw['slot'+k]=null;
   openSheet(`<div class="body" style="padding-top:20px"><div class="done"><div class="ok">${I.check}</div><h3>${T("You're booked")}</h3><p>${esc(T(s.n))} · ${esc(dayLabel(di))} ${t}</p><p>${esc(where)}</p></div></div>
     <div class="foot"><button class="btn alt" onclick="closeSheet()">${I.calendar.replace('<svg','<svg width="20" height="20"')} ${T('Add to calendar')}</button><button class="btn" onclick="closeSheet();S.stacks.book=[];soft()">${T('Done')}</button></div>`);
-  notify('Your appointment is confirmed', `${T(s.n)} · ${dayLabel(di)} ${t}`);
+  notify('Your appointment is confirmed', `${T(s.n)} · ${dateShort(di)} · ${t}`);
   if(k==='washer'||k==='laundry') setTimeout(()=>notify(k==='washer'?'Your washer is done':'Your laundry is back', k==='washer'?'#4':T('Room')+' 123'), 9000) }
 function manage(i){ const b = S.bookings[i];
   openSheet(`<div class="body" style="padding-top:26px"><div class="stack" style="gap:16px"><div class="pad"><h3>${esc(T(b.n))}</h3><p style="margin:6px 0 0;color:var(--fg2)">${esc(dayLabel(b.day))} · ${b.t} · ${esc(b.whereFn?b.whereFn():b.where)}</p></div>
@@ -764,7 +774,9 @@ V.scan = () => `${navbar('Scan')}<div class="stack">
 function scanTable(){ S.table = `${T('Patio')} · ${T('Table 14')}`; S.where = S.table; Object.keys(S.stacks).forEach(k=>S.stacks[k]=[]); S.tab='eat'; S.menuTab.pub='Patio BBQ'; go('venue',{id:'pub', title:vname('pub')}) }
 
 V.notes = () => { S.unread = 0;
-  return `${navbar('Notifications')}<div class="stack">${S.notes.length?`<div class="group">${S.notes.map(n=>`<div class="cell" style="--inset:56px"><div class="glyph" style="font-size:9px;font-weight:700;overflow:hidden">${appIcon()}</div><div class="t"><b>${esc(T(n.title))}</b><span>${esc(n.body)}</span></div><span style="color:var(--fg3);font-size:12px;align-self:flex-start;margin-top:3px">${n.at}</span></div>`).join('')}</div>`:`<div class="pad" style="color:var(--fg2);text-align:center;padding-top:40px">${T('No notifications')}</div>`}</div>` };
+  const days = [...new Set(S.notes.map(n=>n.d))].sort((a,b)=>b-a);
+  const head = d => `${d===0?T('Today'):d===-1?T('Yesterday'):''}${d>=-1?' · ':''}${dateShort(d)}`;
+  return `${navbar('Notifications')}<div class="stack">${S.notes.length?days.map(d=>`<div><div class="glabel"><span>${esc(head(d))}</span></div><div class="group">${S.notes.filter(n=>n.d===d).map(n=>`<div class="cell" style="--inset:56px"><div class="glyph" style="font-size:9px;font-weight:700;overflow:hidden">${appIcon()}</div><div class="t"><b>${esc(T(n.title))}</b><span>${esc(n.body)}</span></div><span style="color:var(--fg3);font-size:12px;align-self:flex-start;margin-top:3px;font-variant-numeric:tabular-nums">${n.at}</span></div>`).join('')}</div></div>`).join(''):`<div class="pad" style="color:var(--fg2);text-align:center;padding-top:40px">${T('No notifications')}</div>`}</div>` };
 
 const NOTIF_DESC = {'Room ready':'When housekeeping finishes your room','Order updates':'Received, ready and on its way','Booking reminders':'An hour before appointments and classes','Menus and events':"Today's menu at 10:00 and new events"};
 V.notifset = () => `${navbar('Notifications')}<div class="stack"><div class="group">${Object.keys(S.toggles).map(n=>`<div class="cell"><div class="t"><b style="font-weight:500">${T(n)}</b><span>${T(NOTIF_DESC[n])}</span></div><button class="switch" role="switch" aria-label="${T(n)}" aria-checked="${S.toggles[n]}" onclick="S.toggles['${n}']=!S.toggles['${n}'];soft()"></button></div>`).join('')}</div></div>`;
