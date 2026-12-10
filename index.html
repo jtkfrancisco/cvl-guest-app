@@ -379,7 +379,7 @@ const FR = {
   'Sourdough':'Pain au levain','Whole wheat wrap':'Tortilla de blé entier','Gluten-free bun':'Pain sans gluten','Bowl, no bread':'Bol, sans pain','Turkey':'Dinde','Roast beef':'Rosbif','Grilled chicken':'Poulet grillé','Egg salad':'Salade aux œufs','Falafel':'Falafel',
   'Fruit cup':'Coupe de fruits','Protein pack':'Collation protéinée','Granola bar':'Barre granola','Cookie':'Biscuit','Bottle of water':"Bouteille d'eau",'Tomorrow · 04:30 – 06:30 · Dining Hall':'Demain · 4 h 30 – 6 h 30 · Salle à manger','Tomorrow · 05:15 · Bus lot kiosk':'Demain · 5 h 15 · Kiosque des autobus','Bus lot kiosk':'Kiosque des autobus',
   'Visa ending 4242':'Visa se terminant par 4242','Your washer is done':'Votre laveuse a terminé','Your laundry is back':'Votre linge est de retour',
-  'Grill':'Grill','Comfort':'Réconfort','Soup':'Soupe','Deli':'Charcuterie','Hot cereal':'Céréales chaudes','Eggs':'Œufs','Carvery':'Viandes tranchées','Global':'Cuisine du monde','Scoop & Serve':'Scoop & Serve'
+  'Grill':'Grill','Comfort':'Réconfort','Soup':'Soupe','Deli':'Charcuterie','Hot cereal':'Céréales chaudes','Eggs':'Œufs','Carvery':'Viandes tranchées','Global':'Cuisine du monde'
 };
 const T = k => S.lang==='FR' ? (FR[k] ?? k) : k;
 const L = o => S.lang==='FR' && o.fr ? o.fr : o.n;
@@ -397,14 +397,13 @@ const RULES = ['Vegetarian','Vegan','Gluten-free','Dairy-free','Halal','Nut-free
 
 const VENUES = {
   dining:{n:'Dining Hall', img:'dininghall', icon:'plate', where:'Main building', open:true, until:'13:30', hours:[['Breakfast','04:30 – 08:30'],['Lunch','11:00 – 13:30'],['Dinner','16:30 – 20:30'],['Night shift','23:00 – 01:00']]},
-  scoop:{n:'Scoop & Serve', img:'chili', icon:'plate', where:'Outside the East doors', open:true, until:'13:30', hours:[['Lunch','11:00 – 13:30']]},
   flex:{n:'Flex Station', img:'ramen', icon:'spark', where:'Dining Hall, north wall', open:true, until:'13:30', hours:[['Breakfast','05:00 – 08:30'],['Lunch','11:00 – 13:30'],['Dinner','17:00 – 20:00']]},
   eatclub:{n:'Eat Club', img:'lunchbag', icon:'bag', where:'Pickup: Dining Hall or bus lot', open:true, until:'20:00', hours:[['Order by','20:00'],['Pickup','04:30 – 06:30']]},
   market:{n:'market', img:'market', icon:'shop', where:'Main building', open:true, until:'24h', hours:[['Every day','24 h']]},
   pub:{n:'pub', img:'pub', icon:'beer', where:'Recreation Centre', open:true, until:'23:00', hours:[['Pub','11:00 – 23:00'],['Patio BBQ','12:00 – 21:00']]},
   room:{n:'Room Service', img:'steak', icon:'door', where:'Delivered to your room', open:false, opens:'17:00', hours:[['Delivery','17:00 – 22:00']], later:['17:00','17:30','18:00','18:30','19:00']}
 };
-const ORDERABLE = id => !['dining','scoop'].includes(id);
+const ORDERABLE = id => id!=='dining';
 // how each outlet serves you: the Eat tab groups by this
 const SERVE = id => id==='room' ? 'Delivered' : ORDERABLE(id) ? 'Order ahead, pick up' : 'Dine in';
 const vname = id => id==='pub' ? B().pub : id==='market' ? B().market : T(VENUES[id].n);
@@ -421,9 +420,6 @@ const ITEMS = {
   d7:{n:'Top sirloin, grilled vegetables', fr:'Surlonge, légumes grillés', st:'Carvery', tags:['High protein','Low carb','Gluten-free'], img:'steak'},
   d8:{n:'Salmon, brown rice, broccoli', fr:'Saumon, riz brun, brocoli', st:'Grill', tags:['High protein','High fibre','Low sodium','Dairy-free','Halal','Gluten-free'], img:'salmonbowl'},
   d9:{n:'Chickpea curry, basmati', fr:'Cari de pois chiches, basmati', st:'Global', tags:['Vegan','High fibre','Gluten-free'], img:'chickpeacurry'},
-  s1:{n:'Chili bar', fr:'Bar à chili', st:'Scoop & Serve', tags:['High protein','Gluten-free'], img:'chili'},
-  s2:{n:'Build-your-own rice bowl', fr:'Bol de riz à composer', st:'Scoop & Serve', tags:['Dairy-free','High fibre','Halal'], img:'ricebowl'},
-  s3:{n:'Soup of the day', fr:'Soupe du jour', st:'Scoop & Serve', tags:['Vegetarian'], img:'squashsoup'},
   f1:{n:'Tonkotsu ramen', fr:'Ramen tonkotsu', d:'Pork broth, chashu, soft egg, scallion, nori.', dfr:'Bouillon de porc, chashu, œuf mollet, oignon vert, nori.', p:17, tags:['High protein'], img:'ramen', mods:'noodle'},
   f2:{n:'Miso ramen', fr:'Ramen miso', d:'Miso broth, crispy tofu, corn, bok choy.', dfr:'Bouillon miso, tofu croustillant, maïs, bok choy.', p:16, tags:['Vegan'], mods:'noodle', img:'misoramen'},
   f3:{n:'Spicy chicken ramen', fr:'Ramen épicé au poulet', d:'Chili broth, grilled thigh, bean sprouts.', dfr:'Bouillon pimenté, cuisse grillée, fèves germées.', p:17, tags:['High protein','Dairy-free','Halal'], mods:'noodle', img:'spicyramen'},
@@ -452,7 +448,6 @@ Object.values(ITEMS).forEach(it=>{ if(it.tags.includes('Vegan')) ['Vegetarian','
 
 const MENUS = {
   dining:{Breakfast:['d5','d6'], Lunch:['d1','d2','d3','d4'], Dinner:['d7','d8','d9']},
-  scoop:{Lunch:['s1','s2','s3']},
   flex:{Lunch:['f1','f2','f3']},
   pub:{'Pub':['p1','p2','p3','p4'], 'Patio BBQ':['b1','b2','b3'], 'Drinks':['k1','k2','x1']},
   room:{'Tonight':['r1','r4','r2','r3']},
